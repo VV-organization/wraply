@@ -8,6 +8,7 @@ import {
   steamProblem, walletProblem, walletRequirement, type PaymentBody, type PriceChange,
 } from "@/lib/checkout-payment";
 import {parseAmount, wrapsToRub, steamQuote, formatMinor} from "@/lib/money";
+import {useHydrated} from "@/lib/use-hydrated";
 import {useShop} from "./shop-provider";
 import {InkArrow} from "./ink";
 import {MotionButton} from "./motion-button";
@@ -16,6 +17,7 @@ import {Icon} from "./icon";
 import styles from "./topups.module.css";
 
 function usePayment(returnToCart = false) {
+  const hydrated = useHydrated();
   const shop = useShop();
   const router = useRouter();
   const lock = useRef(false);
@@ -94,13 +96,13 @@ function usePayment(returnToCart = false) {
     }
   }
 
-  return {start, clear, message, setMessage, busy, review, sessionId};
+  return {start, clear, message, setMessage, busy, disabled: busy || !hydrated, review, sessionId};
 }
 
 function PaymentAction({payment, wallet = false}: {payment: ReturnType<typeof usePayment>; wallet?: boolean}) {
   const {sessionLoading} = useShop();
   return <div className="topup-form-action">
-    <MotionButton className={`button primary full${wallet ? " wraps-topup-button" : ""}`} type="submit" disabled={payment.busy || sessionLoading}>
+    <MotionButton className={`button primary full${wallet ? " wraps-topup-button" : ""}`} type="submit" disabled={payment.disabled || sessionLoading}>
       {payment.busy ? "Готовим платёж…" : payment.sessionId ? "Статус платежа" : wallet ? "Пополнить баланс" : "Пополнить Steam"} <Icon name="arrow"/>
     </MotionButton>
     {payment.message && <p className="form-message" role="status">{payment.message}</p>}
@@ -130,12 +132,12 @@ export function BalanceForm({initialAmount = "1 000", returnToCart = false}: {in
       <div className="topup-amount">
         <label className="field-label" htmlFor={id}>Сколько Wraps зачислить</label>
         <div className="money-input">
-          <input id={id} value={amount} disabled={payment.busy} inputMode="decimal" maxLength={16} onChange={event => select(event.target.value)} required/>
+          <input id={id} value={amount} disabled={payment.disabled} inputMode="decimal" maxLength={16} onChange={event => select(event.target.value)} required/>
           <span>Wraps</span>
         </div>
       </div>
       <div className="amount-presets">{[500, 1000, 2500, 5000].map(n =>
-        <MotionButton type="button" disabled={payment.busy} key={n} className={minor === n * 100 ? "selected" : ""} onClick={() => select(String(n))}>{n.toLocaleString("ru-RU")}</MotionButton>
+        <MotionButton type="button" disabled={payment.disabled} key={n} className={minor === n * 100 ? "selected" : ""} onClick={() => select(String(n))}>{n.toLocaleString("ru-RU")}</MotionButton>
       )}</div>
       <p className={`topup-options ${styles.method}`}>Способ оплаты: {methodText}</p>
     </div>
@@ -169,22 +171,22 @@ export function SteamForm() {
         <div>
           <label className="field-label" htmlFor={id + "amount"}>На баланс Steam</label>
           <div className="money-input">
-            <input id={id + "amount"} value={amount} disabled={payment.busy} inputMode="numeric" maxLength={12} onChange={event => select(event.target.value)} required/>
+            <input id={id + "amount"} value={amount} disabled={payment.disabled} inputMode="numeric" maxLength={12} onChange={event => select(event.target.value)} required/>
             <span>₽</span>
           </div>
         </div>
         <div>
           <label className="field-label" htmlFor={id + "login"}>Логин Steam</label>
-          <input className="text-input ym-disable-keys" id={id + "login"} disabled={payment.busy} autoComplete="off" autoCapitalize="none" spellCheck={false} value={login} maxLength={64} placeholder="steam_login" onChange={event => {setLogin(event.target.value); payment.clear();}} required/>
+          <input className="text-input ym-disable-keys" id={id + "login"} disabled={payment.disabled} autoComplete="off" autoCapitalize="none" spellCheck={false} value={login} maxLength={64} placeholder="steam_login" onChange={event => {setLogin(event.target.value); payment.clear();}} required/>
         </div>
       </div>
       <div className="amount-presets">{[500, 1000, 2000, 5000].map(n =>
-        <MotionButton type="button" disabled={payment.busy} key={n} className={minor === n * 100 ? "selected" : ""} onClick={() => select(String(n))}>{n.toLocaleString("ru-RU")} ₽</MotionButton>
+        <MotionButton type="button" disabled={payment.disabled} key={n} className={minor === n * 100 ? "selected" : ""} onClick={() => select(String(n))}>{n.toLocaleString("ru-RU")} ₽</MotionButton>
       )}</div>
       <div className={`topup-options ${styles.receipt}`}>
         <div>
           <label className="field-label" htmlFor={id + "email"}>Почта для чека</label>
-          <input className="text-input ym-disable-keys" id={id + "email"} type="email" autoComplete="email" maxLength={254} required disabled={payment.busy} value={email} onChange={event => {setContact(event.target.value); payment.clear();}}/>
+          <input className="text-input ym-disable-keys" id={id + "email"} type="email" autoComplete="email" maxLength={254} required disabled={payment.disabled} value={email} onChange={event => {setContact(event.target.value); payment.clear();}}/>
         </div>
         <dl className="steam-summary">
           <div><dt>На Steam</dt><dd>{quote ? formatMinor(quote.amount) : "—"} ₽</dd></div>
@@ -198,6 +200,7 @@ export function SteamForm() {
 }
 
 export function Topups(){
+  const hydrated = useHydrated();
   const [kind,setKind]=useState("steam");
   const section=useRef<HTMLElement>(null);
 
@@ -224,7 +227,7 @@ export function Topups(){
     </div>
     <div className="topup-tabs" role="group" aria-label="Выберите баланс">
       {[["steam","Steam"],["balance","Wraps"]].map(([id,label])=>
-        <MotionButton key={id} aria-pressed={kind===id} onClick={()=>setKind(id)}>{label}</MotionButton>
+        <MotionButton key={id} disabled={!hydrated} aria-pressed={kind===id} onClick={()=>setKind(id)}>{label}</MotionButton>
       )}
     </div>
     <div className={`topup-grid ${styles.grid}`} data-selected={kind}>

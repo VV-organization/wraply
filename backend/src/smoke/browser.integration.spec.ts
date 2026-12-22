@@ -82,6 +82,36 @@ describe.skipIf(process.env.WRAPLY_BROWSER_ACCEPTANCE !== '1')('Built storefront
     return { id, url: success.href };
   }
 
+  it('prevents edits before the calculators can react to input on a slow connection', async () => {
+    const page = await visit(390, 844);
+    let resume!: () => void;
+    const paused = new Promise<void>(resolve => { resume = resolve; });
+    await page.route(origin + '/_next/static/**/*.js*', async route => {
+      await paused;
+      await route.continue();
+    });
+    const steam = page.getByLabel('На баланс Steam');
+    const tab = page.locator('.topup-tabs').getByRole('button', {name:'Wraps'});
+    const wraps = page.locator('.converter [aria-label="Wraps"]');
+    try {
+      await page.goto('/', {waitUntil:'commit'});
+      await steam.waitFor({state:'attached'});
+      expect(await steam.isEditable()).toBe(false);
+      expect(await tab.isDisabled()).toBe(true);
+      expect(await wraps.isEditable()).toBe(false);
+    } finally {
+      resume();
+    }
+    await steam.fill('2000');
+    expect((await page.locator('#steam .topup-total').innerText()).replace(/\s/g, '')).toContain('2100₽');
+    await tab.click();
+    await page.getByLabel('Сколько Wraps зачислить').fill('555');
+    expect((await page.locator('#balance .topup-total').innerText()).replace(/\s/g, '')).toContain('999₽');
+    await wraps.fill('555');
+    expect(Number((await page.locator('.converter [aria-label="Рубли"]').inputValue()).replace(',', '.'))).toBe(999);
+    await page.close();
+  });
+
   it('keeps totals aligned on desktop and the submit button visible on small phones', async () => {
     const page = await visit(1440, 900);
     await page.goto('/#topups');
