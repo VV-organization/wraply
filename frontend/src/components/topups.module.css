@@ -1,0 +1,61 @@
+.balance { container-type: inline-size; }
+.balance :global(.price) :global(.price-main) { font-size: clamp(36px, 25cqi, 70px); }
+
+.method:global(.topup-options) {
+  font-size: var(--type-secondary);
+  color: var(--muted);
+  min-height: 0;
+}
+
+.grid :global(.steam-fields) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid :global(.steam-fields) > div {
+  display: flex;
+  flex-direction: column;
+}
+.grid :global(.steam-fields .text-input) {
+  flex: 1;
+  min-height: var(--touch-target);
+  width: 100%;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--type-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 881px) {
+  /* Share rows so wrapped labels, a Steam profile or an error cannot shift one total. */
+  .grid:global(.topup-grid) {
+    grid-template-rows: auto auto auto [form] auto 1fr auto auto auto auto;
+    row-gap: 0;
+  }
+  .grid > article,
+  .grid > article form {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid > article { grid-row: 1 / -1; }
+  .grid > article form { grid-row: form / -1; }
+  .grid form :global(.topup-form-body),
+  .grid form :global(.topup-form-action) { display: contents; }
+  .grid :global(.amount-presets) { align-self: center; }
+}
+
+@media (max-width: 880px) and (max-height: 740px) {
+  .grid > :global(.topup-panel) { padding-top: 0; }
+  .grid :global(.topup-title) { display: none; }
+  .grid :global(.topup-panel) form,
+  .grid form :global(.amount-presets),
+  .grid form :global(.topup-options),
+  .grid form :global(.topup-total) { margin-top: var(--space-2); }
+  .grid form :global(.topup-options) { min-height: 0; }
+  .grid form :global(.topup-total) { padding-block: 6px; }
+  .grid form :global(.topup-form-action) { display: grid; justify-items: start; }
+}
