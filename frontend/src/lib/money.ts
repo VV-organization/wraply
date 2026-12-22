@@ -1,4 +1,4 @@
-/** Minor units are hundredths; preview rounding is half-up, not a live payment contract. */
+/** Amounts are in hundredths, rounded half-up as in the storefront API. */
 export const RUBLES_PER_WRAP = 1.8;
 export const STEAM_FEE_PERCENT = 5;
 const MAX_MINOR = 999_999_999_999; // Catalog collectibles may cost more than the top-up input limit.

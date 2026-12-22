@@ -1,0 +1,52 @@
+{
+  "cs2": {
+    "AK-47 | Neon Rider (Minimal Wear)": "/art-direction/hero-rifle.webp",
+    "★ Sport Gloves | Vice (Minimal Wear)": "/art-direction/hero-gloves.webp",
+    "★ Falchion Knife | Marble Fade (Minimal Wear)": "/art-direction/hero-knife.webp",
+    "AWP | Chromatic Aberration (Minimal Wear)": "/art-direction/hero-sniper.webp",
+    "★ Bowie Knife | Bright Water (Minimal Wear)": "/art-direction/blue-knife.webp",
+    "USP-S | Blueprint (Minimal Wear)": "/art-direction/blue-pistol.webp",
+    "★ Huntsman Knife | Bright Water (Minimal Wear)": "/art-direction/blue-knife-alt.webp",
+    "Desert Eagle | Cobalt Disruption (Minimal Wear)": "/art-direction/blue-pistol-alt.webp",
+    "★ Shadow Daggers | Doppler (Minimal Wear)": "/art-direction/pink-knife.webp",
+    "MAC-10 | Disco Tech (Minimal Wear)": "/art-direction/pink-smg.webp",
+    "★ Navaja Knife | Doppler (Minimal Wear)": "/art-direction/pink-knife-alt.webp",
+    "MP7 | Fade (Minimal Wear)": "/art-direction/pink-smg-alt.webp",
+    "★ Survival Knife | Tiger Tooth (Minimal Wear)": "/art-direction/orange-knife.webp",
+    "Glock-18 | Snack Attack (Minimal Wear)": "/art-direction/orange-pistol.webp",
+    "★ Paracord Knife | Tiger Tooth (Minimal Wear)": "/art-direction/orange-knife-alt.webp",
+    "P250 | Visions (Minimal Wear)": "/art-direction/orange-pistol-alt.webp",
+    "M4A1-S | Black Lotus (Minimal Wear)": "/art-direction/compare-a.webp",
+    "M4A1-S | Decimator (Minimal Wear)": "/art-direction/compare-b.webp",
+    "★ Gut Knife | Lore (Minimal Wear)": "/art-direction/category-knife.webp",
+    "FAMAS | Pulse (Minimal Wear)": "/art-direction/category-rifle.webp",
+    "Glock-18 | Vogue (Minimal Wear)": "/art-direction/category-pistol.webp",
+    "MP9 | Starlight Protector (Minimal Wear)": "/art-direction/category-smg.webp",
+    "★ Sport Gloves | Pandora's Box (Minimal Wear)": "/art-direction/category-gloves.webp",
+    "Five-SeveN | Fairy Tale (Minimal Wear)": "/art-direction/builder-pistol.webp",
+    "M4A4 | Temukau (Minimal Wear)": "/art-direction/builder-rifle.webp",
+    "★ Shadow Daggers | Ultraviolet (Minimal Wear)": "/art-direction/builder-knife.webp",
+    "USP-S | Jawbreaker (Minimal Wear)": "/art-direction/blind-usp.webp",
+    "Desert Eagle | Ocean Drive (Minimal Wear)": "/art-direction/blind-deagle.webp"
+  },
+  "rust": {
+    "Doodle Metal Facemask": "/art-direction/rust-category-0.webp",
+    "Rainbow Pony Hoodie": "/art-direction/rust-category-1.webp",
+    "Neon Vibes Garage Door": "/art-direction/rust-category-2.webp",
+    "Metal": "/art-direction/rust-category-3.webp",
+    "Pink Death LR300": "/art-direction/rust-category-4.webp",
+    "Rainbow Pony AR": "/art-direction/rust-builder-0.webp",
+    "Rainbow Pony Chest Plate": "/art-direction/rust-builder-1.webp",
+    "Doodle Hoodie": "/art-direction/rust-builder-2.webp"
+  },
+  "tf2": {
+    "Starlight Sorcerer": "/art-direction/tf2-category-0.webp",
+    "Specialized Killstreak Neon-ween Rocket Launcher (Factory New)": "/art-direction/tf2-category-1.webp",
+    "Civic Duty Mk.II War Paint (Well-Worn)": "/art-direction/tf2-category-2.webp",
+    "Taunt: Mannrobics": "/art-direction/tf2-category-3.webp",
+    "Pink as Hell": "/art-direction/tf2-category-4.webp",
+    "That '70s Chapeau": "/art-direction/tf2-builder-0.webp",
+    "Coldfront Curbstompers": "/art-direction/tf2-builder-1.webp",
+    "Civil Servant Mk.II War Paint (Minimal Wear)": "/art-direction/tf2-builder-2.webp"
+  }
+}

@@ -1,0 +1,36 @@
+name: wraplys-local
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wraply
+      POSTGRES_USER: wraply
+      POSTGRES_PASSWORD: wraply_local
+    ports:
+      - "127.0.0.1:55481:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wraply -d wraply"]
+      interval: 2s
+      retries: 20
+  postgres-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wraply_test
+      POSTGRES_USER: wraply_test
+      POSTGRES_PASSWORD: wraply_test_local
+    ports:
+      - "127.0.0.1:55482:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wraply_test -d wraply_test"]
+      interval: 2s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:56481:6379"
+volumes:
+  data:

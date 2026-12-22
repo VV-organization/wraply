@@ -118,3 +118,17 @@
 @media (max-height: 520px) {
   .summary { position: static; }
 }
+
+.missing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.item .unavailable { color: var(--error); font-size: var(--type-secondary); }
+.summary > :global(.text-link) { margin-top: var(--space-3); font-size: var(--type-secondary); }
+@container (max-width: 365px) {
+  .item .unavailable { grid-column: 1 / 3; }
+}

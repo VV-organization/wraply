@@ -1,0 +1,39 @@
+name: Build & Deploy Stage
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wraplys-stage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: wraplys-stage
+    env:
+      COMPOSE_PARALLEL_LIMIT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Copy environment
+        run: |
+          cp ~/.envs/wraplys/.env .env
+          chmod 600 .env
+
+      - name: Build
+        run: docker compose build
+
+      - name: Deploy
+        run: docker compose up -d
+
+      - name: Cleanup environment
+        if: always()
+        run: rm -f .env

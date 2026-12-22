@@ -7,6 +7,7 @@ import Image from 'next/image';
 import Link from '@/components/motion-button';
 import type { Product } from '@/lib/types';
 import { formatMinor, wrapsToRub } from '@/lib/money';
+import { hasLiveOffer, inCart } from '@/lib/games';
 import { useShop } from './shop-provider';
 import { Icon } from './icon';
 import styles from './finish-edits.module.css';
@@ -34,13 +35,14 @@ export function FinishEdits({products}: {products: Product[]}) {
   const inventory = new Map(products.map(product => [product.id, product]));
   const available = editions.map(edition => ({
     ...edition,
-    slots: edition.slots.map(ids => ids.flatMap(id => inventory.get(id) ?? [])),
+    slots: edition.slots.map(ids => ids.flatMap(id => inventory.get(id) ?? []).sort((a,b) => Number(hasLiveOffer(b))-Number(hasLiveOffer(a)))),
   })).filter(edition => edition.slots.every(slot => slot.length));
   const edition = available[selected] ?? available[0];
   if (!edition) return null;
 
   const pair = edition.slots.map((slot, index) => slot[(variants[edition.theme + index] ?? 0) % slot.length]);
-  const missing = pair.filter(product => !shop.cart.some(item => item.id === product.id));
+  const missing = pair.filter(product => !inCart(shop.cart, product));
+  const canBuy = pair.every(hasLiveOffer);
   const total = pair.reduce((sum, item) => sum + item.priceMinor, 0);
 
   function swap(index: number) {
@@ -89,10 +91,10 @@ export function FinishEdits({products}: {products: Product[]}) {
             ))}
           </div>
           <footer className={styles.checkout}>
-            <div><small>Стоимость пары</small><strong>{formatMinor(total)} Wraps</strong>
-              <span>≈ {formatMinor(wrapsToRub(total))} ₽</span></div>
+            <div><small>Стоимость пары</small><strong>{canBuy ? formatMinor(total) + " Wraps" : "Нет в продаже"}</strong>
+              {canBuy && <span>≈ {formatMinor(wrapsToRub(total))} ₽</span>}</div>
             {missing.length ? (
-              <MotionButton className="button primary" onClick={() => shop.addMany(missing)}>
+              <MotionButton className="button primary" disabled={!canBuy} onClick={() => shop.addMany(missing)}>
                 {missing.length === pair.length ? 'Добавить пару' : 'Добавить второй предмет'}<Icon name="plus"/>
               </MotionButton>
             ) : (

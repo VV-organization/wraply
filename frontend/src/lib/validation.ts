@@ -1,8 +1,3 @@
-export function validSteamId(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{17}$/.test(value)) return false;
-  const id = BigInt(value);
-  return id >= 76561197960265728n && id <= 76561202255233023n;
-}
 export function validTradeUrl(value: string) {
   try {
     const url = new URL(value);
