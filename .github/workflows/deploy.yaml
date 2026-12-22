@@ -2,11 +2,9 @@ name: Build & Deploy Stage
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: wraplys-stage
@@ -14,26 +12,32 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: wraplys-stage
-    env:
-      COMPOSE_PARALLEL_LIMIT: "1"
+    if: github.repository == 'VV-organization/wraply' && github.ref == 'refs/heads/main'
+    environment:
+      name: wraplys-stage
+      url: https://wraplys.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Copy environment
+      - name: Deploy the current main commit
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.WRAPLYS_DEPLOY_KEY }}
+          HOST_KEY: ${{ vars.WRAPLYS_HOST_KEY }}
         run: |
-          cp ~/.envs/wraplys/.env .env
-          chmod 600 .env
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/id" "$dir/hosts"; rmdir "$dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/id"
+          printf '%s\n' "$HOST_KEY" > "$dir/hosts"
+          unset DEPLOY_KEY HOST_KEY
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" \
+            -o ServerAliveInterval=30 -i "$dir/id" wraplys-trigger@wraplys.com "$GITHUB_SHA"
 
-      - name: Build
-        run: docker compose build
-
-      - name: Deploy
-        run: docker compose up -d
-
-      - name: Cleanup environment
-        if: always()
-        run: rm -f .env
+      - name: Check public HTTPS
+        run: |
+          curl -fsS --max-time 20 --retry 5 https://wraplys.com/api/health/ready |
+            jq -e '.status == "ok" and .dependencies.postgres == "ok" and .dependencies.redis == "ok"'
+          curl -fsS --max-time 20 --retry 5 -o /dev/null https://wraplys.com/

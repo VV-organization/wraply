@@ -1,0 +1,51 @@
+#!/bin/bash
+# Installed by an administrator on the server. The SSH caller supplies only the expected main SHA.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root GIT_TERMINAL_PROMPT=0 COMPOSE_PARALLEL_LIMIT=1
+umask 077
+if [[ $# != 1 || ! $1 =~ ^[0-9a-f]{40}$ ]]; then
+    echo 'Expected a main commit ID.' >&2
+    exit 64
+fi
+expected=$1
+base=/opt/wraplys
+checkout=$base/checkout
+origin=https://github.com/VV-organization/wraply.git
+environment=/home/actions-runner/.envs/wraplys/.env
+
+exec 9>/run/lock/wraplys-release.lock
+flock -w 1200 9
+exec 3>&1
+exec >>/var/log/wraplys-release.log 2>&1
+trap 'echo "Release failed. Check the release log on the server." >&3' ERR
+printf '\n%s %s\n' "$(date -u +%FT%TZ)" "$expected"
+echo 'Checking main on the server' >&3
+umask 022
+if [[ ! -d "$checkout/.git" ]]; then
+    git init --quiet --initial-branch=main "$checkout"
+fi
+cd "$checkout"
+git fetch --quiet --no-tags --depth=1 "$origin" refs/heads/main
+actual=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+if [[ $actual != "$expected" ]]; then
+    echo 'This commit is no longer the current main. Nothing deployed.' >&3
+    exit 1
+fi
+git checkout --quiet --detach "$actual"
+git diff --exit-code --quiet HEAD
+if [[ -e .env || -L .env ]]; then
+    echo 'Unexpected environment file. Check the release directory.' >&3
+    exit 1
+fi
+trap 'unlink .env 2>/dev/null || true' EXIT
+install -m 600 "$environment" .env
+docker compose config --quiet
+echo 'Building application images' >&3
+docker compose build
+echo 'Starting services and checking readiness' >&3
+docker compose up -d --wait --wait-timeout 240
+curl -fsS --max-time 20 --retry 5 --retry-connrefused http://127.0.0.1:3000/api/health/ready |
+    jq -e '.status == "ok" and .dependencies.postgres == "ok" and .dependencies.redis == "ok"'
+printf '%s\n' "$actual" > "$base/revision.tmp"
+mv "$base/revision.tmp" "$base/revision"
+echo "Deployed $actual" >&3
